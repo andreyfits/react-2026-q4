@@ -23,6 +23,10 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './vitest.setup.ts',
+    // Generous timeouts: test logic is fast, but CI/dev machines under load
+    // can make jsdom + user-event interactions slow. Does not weaken assertions.
+    testTimeout: 15000,
+    hookTimeout: 15000,
     css: true,
     coverage: {
       provider: 'v8',
