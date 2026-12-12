@@ -15,3 +15,11 @@
 - **Decision & justification:** Chose (2). Auto-picking the first match is wrong data presented confidently — the ranking is population-based, not intent-based. The user knows which Minsk they mean; the API does not.
 - **Concepts explained:** the difference between search-as-lookup (exactly one answer) and search-as-disambiguation (a set of candidates); why `encodeURIComponent` is mandatory for user input inside URLs.
 - **TODO:** Done — resolved in the UI as one card per match with per-card "Show weather".
+
+## 2026-12-12 — `useLocalStorage` earns extraction into a custom hook
+
+- **Did:** Extracted `src/hooks/useLocalStorage/useLocalStorage.ts`: lazy initial read, JSON (de)serialization, silent fallback when storage is unavailable or corrupted, setter mirroring the `useState` API (value or updater function).
+- **Options considered:** (1) Inline `localStorage` calls wherever persistence is needed. (2) A reusable hook. Criteria: reusability, testability in isolation, whether storage failure handling (private mode, quota, corrupted JSON) should be reimplemented at every call site. Reading: `docs/hooks.md` → Custom Hooks.
+- **Decision & justification:** Chose (2) — the failure-handling logic alone is worth writing once, and the updater-function support turns out to be load-bearing later: it is what lets a pure reducer compose through the hook (see 2026-12-13).
+- **Concepts explained:** lazy `useState` initializers (the function form runs once, not on every render); why writing inside the updater keeps persistence atomic with the state transition instead of needing a sync effect.
+- **TODO:** none.
