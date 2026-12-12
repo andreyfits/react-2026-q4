@@ -7,3 +7,11 @@
 - **Decision & justification:** Chose (2). The task says the selected units are _passed to the API request_, so the request itself carries them — the response arrives ready for display, no conversion layer exists at all, and a saved location's value+units pair is always consistent by construction. A hidden conversion layer would be extra code whose only job is to potentially introduce rounding drift.
 - **Concepts explained:** why a value without its unit is meaningless data; how making illegal states unrepresentable (storing the pair together) beats remembering to convert correctly at every usage site.
 - **TODO:** When the UI exists, verify visually that switching units and re-fetching actually changes what the API returns.
+
+## 2026-12-12 — One city name, many places: multi-result search
+
+- **Did:** `src/core/api/geocoding/fetchCities.ts` asks the geocoding API for up to 10 candidates and returns them all instead of silently taking `results[0]`.
+- **Options considered:** (1) Take the first match only — simpler, one weather card. (2) Show every match as a card and let the user pick the place they meant. Criteria: correctness for ambiguous names ("Minsk" is also a township in Pennsylvania), what the geocoding API is actually designed for (its `count` parameter exists precisely because names are ambiguous). Reading: Open-Meteo geocoding docs.
+- **Decision & justification:** Chose (2). Auto-picking the first match is wrong data presented confidently — the ranking is population-based, not intent-based. The user knows which Minsk they mean; the API does not.
+- **Concepts explained:** the difference between search-as-lookup (exactly one answer) and search-as-disambiguation (a set of candidates); why `encodeURIComponent` is mandatory for user input inside URLs.
+- **TODO:** Done — resolved in the UI as one card per match with per-card "Show weather".
