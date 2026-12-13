@@ -23,3 +23,11 @@
 - **Decision & justification:** Chose (2) — the failure-handling logic alone is worth writing once, and the updater-function support turns out to be load-bearing later: it is what lets a pure reducer compose through the hook (see 2026-12-13).
 - **Concepts explained:** lazy `useState` initializers (the function form runs once, not on every render); why writing inside the updater keeps persistence atomic with the state transition instead of needing a sync effect.
 - **TODO:** none.
+
+## 2026-12-13 — Saved locations: pure reducer composed through useState-backed persistence
+
+- **Did:** Built the collection as `savedLocationsReducer` (pure, in `src/state/savedLocations/`) + `useSavedLocations` hook that applies it inside the `useLocalStorage` setter.
+- **Options considered:** (1) `useReducer` for the collection + a sync effect writing to storage. (2) `useState` for everything, inline update logic. (3) Pure reducer + useState-powered persistence composing it. Criteria: consistency of add/remove/refetch transitions, expressing the per-item `idle → loading → success/error` lifecycle, unit-testability of the update logic, single source of truth. Reading: `docs/hooks.md` → Basic Hooks (`useState`), Advanced Hooks (`useReducer`).
+- **Decision & justification:** Chose (3). The update logic is exactly reducer-shaped — several related transitions over one collection — so it lives in a pure reducer that is trivially unit-testable. But `useReducer` cannot persist: it would need a mirroring effect, which is a second source of truth that can diverge (and double-writes in StrictMode). `useReducer(reducer, initial)` is documented in React's own source as `useState`-powered — composing the pure reducer through the persisted setter is the same architecture with persistence built into the transition itself.
+- **Concepts explained:** what a reducer actually is (a pure `(state, action) => state` function — nothing React-specific); why effects that mirror state into storage are a synchronization smell; the remove-while-fetching race and why the reducer ignores lifecycle actions for unknown ids.
+- **TODO:** none — the race is covered by a reducer unit test.
