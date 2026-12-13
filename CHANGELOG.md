@@ -31,3 +31,11 @@
 - **Decision & justification:** Chose (3). The update logic is exactly reducer-shaped — several related transitions over one collection — so it lives in a pure reducer that is trivially unit-testable. But `useReducer` cannot persist: it would need a mirroring effect, which is a second source of truth that can diverge (and double-writes in StrictMode). `useReducer(reducer, initial)` is documented in React's own source as `useState`-powered — composing the pure reducer through the persisted setter is the same architecture with persistence built into the transition itself.
 - **Concepts explained:** what a reducer actually is (a pure `(state, action) => state` function — nothing React-specific); why effects that mirror state into storage are a synchronization smell; the remove-while-fetching race and why the reducer ignores lifecycle actions for unknown ids.
 - **TODO:** none — the race is covered by a reducer unit test.
+
+## 2026-12-13 — Error Boundary design
+
+- **Did:** `src/components/ErrorBoundary/ErrorBoundary.tsx` at the app root in `main.tsx`; fallback shows a calm message plus the technical detail in a `<pre>`, logging happens once in `componentDidCatch`, and a "Try again" button resets the boundary state. `ThrowButton` triggers a render error on demand.
+- **Options considered:** Recovery — (A) reset button in the fallback; (B) tell the user to reload the page; (C) nothing. Criteria: can the user continue without losing everything, what is surfaced vs logged, how the test-trigger demonstrates it. Reading: `docs/README.md` → Error Boundary link.
+- **Decision & justification:** Chose (A). On catch the subtree is already unmounted, so recovery means resetting boundary state and letting it re-render fresh — cheap to implement, much better than a dead page. The error message is shown because this is a learning project; a production app might show less.
+- **Concepts explained:** why the boundary must be a class (hooks have no `getDerivedStateFromError`/`componentDidCatch` equivalent — the one allowed class component); why errors in event handlers do NOT propagate to boundaries — so `ThrowButton` throws during the render _after_ the click, not inside the handler.
+- **TODO:** none.
