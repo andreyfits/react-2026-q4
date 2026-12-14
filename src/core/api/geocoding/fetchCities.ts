@@ -1,4 +1,4 @@
-import type { CityResult } from '../../../types.ts';
+import type { CityResult } from '../../types.ts';
 import { fetchJson } from '../fetchJson.ts';
 import { WeatherApiError } from '../errors.ts';
 import type { GeocodingResponseDto } from './geocoding.dto.ts';
@@ -39,7 +39,9 @@ export async function fetchCities(query: string, signal: AbortSignal): Promise<C
     latitude: entry.latitude as number,
     longitude: entry.longitude as number,
     country: entry.country,
+    countryCode: entry.country_code,
     admin1: entry.admin1,
     population: entry.population,
+    timezone: entry.timezone,
   }));
 }

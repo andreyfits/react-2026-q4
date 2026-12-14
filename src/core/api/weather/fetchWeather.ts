@@ -1,4 +1,4 @@
-import type { CachedWeather, Units } from '../../../types.ts';
+import type { CachedWeather, Units } from '../../types.ts';
 import { fetchJson } from '../fetchJson.ts';
 import { WeatherApiError } from '../errors.ts';
 import type { ForecastResponseDto } from './weather.dto.ts';
@@ -41,11 +41,16 @@ export async function fetchWeather(
     `${FORECAST_URL}?latitude=${latitude}&longitude=${longitude}` +
     `&current=${CURRENT_FIELDS}` +
     `&temperature_unit=${temperatureUnitParam(units)}` +
-    `&wind_speed_unit=${windSpeedUnitParam(units)}`;
+    `&wind_speed_unit=${windSpeedUnitParam(units)}` +
+    // timezone=auto: the API resolves the coordinates' timezone itself and reports
+    // current.time already as local clock reading — no offset arithmetic on our side.
+    '&timezone=auto';
   const data = (await fetchJson(url, signal)) as ForecastResponseDto;
   const current = data.current;
   if (
     !current ||
+    typeof current.time !== 'string' ||
+    typeof data.timezone !== 'string' ||
     !requireNumber(current.temperature_2m) ||
     !requireNumber(current.apparent_temperature) ||
     !requireNumber(current.relative_humidity_2m) ||
@@ -62,6 +67,8 @@ export async function fetchWeather(
     windSpeed: current.wind_speed_10m,
     windDirection: current.wind_direction_10m,
     code: current.weather_code,
+    time: current.time,
+    timezone: data.timezone,
     fetchedAt: Date.now(),
   };
 }

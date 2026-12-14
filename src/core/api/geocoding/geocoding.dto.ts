@@ -4,8 +4,10 @@ export interface GeoResultDto {
   latitude?: number;
   longitude?: number;
   country?: string;
+  country_code?: string;
   admin1?: string;
   population?: number;
+  timezone?: string;
 }
 
 export interface GeocodingResponseDto {
