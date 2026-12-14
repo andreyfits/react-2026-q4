@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useCitySearch } from './useCitySearch.ts';
-import { jsonResponse, createFetchMock, MINSK_GEOCODING } from '../../test-utils.ts';
+import { jsonResponse, createFetchMock, MINSK_GEOCODING } from '../../testing/test-utils.ts';
 
 function stubCities(payload: unknown): void {
   vi.stubGlobal(
@@ -91,6 +91,71 @@ describe('useCitySearch', () => {
     });
     // No stale overwrite: the results belong to the second query.
     expect(result.current.searchState.query).toBe('Minsk');
+  });
+
+  it('ignores the superseded request when its response arrives after abort', async () => {
+    let resolveFirst!: (response: Response) => void;
+    let call = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        call += 1;
+        if (call === 1) {
+          return new Promise<Response>((resolve) => {
+            resolveFirst = resolve;
+          });
+        }
+        return Promise.resolve(jsonResponse(MINSK_GEOCODING));
+      }) as unknown as typeof fetch,
+    );
+    const { result } = renderHook(() => useCitySearch());
+
+    act(() => {
+      result.current.search('Berlin');
+    });
+    act(() => {
+      result.current.search('Minsk');
+    });
+    // The superseded Berlin response arrives late — the Minsk state must survive it.
+    resolveFirst(jsonResponse({ results: [{ name: 'Berlin' }] }));
+
+    await waitFor(() => {
+      expect(result.current.searchState.status).toBe('success');
+    });
+    expect(result.current.searchState.query).toBe('Minsk');
+    expect(result.current.searchState.results).toHaveLength(3);
+  });
+
+  it('ignores a failure of the superseded request arriving after abort', async () => {
+    let rejectFirst!: (error: unknown) => void;
+    let call = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        call += 1;
+        if (call === 1) {
+          return new Promise<Response>((_resolve, reject) => {
+            rejectFirst = reject;
+          });
+        }
+        return Promise.resolve(jsonResponse(MINSK_GEOCODING));
+      }) as unknown as typeof fetch,
+    );
+    const { result } = renderHook(() => useCitySearch());
+
+    act(() => {
+      result.current.search('Berlin');
+    });
+    act(() => {
+      result.current.search('Minsk');
+    });
+    // The superseded request fails late — its error must never surface.
+    rejectFirst(new TypeError('network down'));
+
+    await waitFor(() => {
+      expect(result.current.searchState.status).toBe('success');
+    });
+    expect(result.current.searchState.error).toBeUndefined();
   });
 
   it('does not update state after unmounting mid-flight', () => {

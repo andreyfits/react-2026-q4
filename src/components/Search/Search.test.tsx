@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Search } from './Search.tsx';
-import { jsonResponse, createFetchMock, MINSK_GEOCODING } from '../../test-utils.ts';
+import { jsonResponse, createFetchMock, MINSK_GEOCODING } from '../../testing/test-utils.ts';
 
 function renderSearch() {
   const props = {
@@ -49,6 +49,20 @@ describe('Search', () => {
     expect(screen.getByText('Minsk — Pennsylvania, United States')).toBeInTheDocument();
     expect(screen.getByText('Minsky — Russia')).toBeInTheDocument();
     expect(screen.getByText(/3 places match/iu)).toBeInTheDocument();
+  });
+
+  it('uses the singular form when exactly one place matches', async () => {
+    stubGeocoding({ results: [MINSK_GEOCODING.results[0]] });
+    const user = userEvent.setup();
+    renderSearch();
+
+    await user.type(screen.getByRole('searchbox', { name: /city name/iu }), 'Minsk');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/1 place matches/iu)).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/places match/iu)).not.toBeInTheDocument();
   });
 
   it('explains when nothing was found, quoting the query', async () => {

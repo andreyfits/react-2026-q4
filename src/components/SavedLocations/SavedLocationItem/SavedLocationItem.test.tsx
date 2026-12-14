@@ -1,8 +1,13 @@
 import { useCallback, useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { SavedLocation } from '../../../types.ts';
-import { jsonResponse, stubFetch, makeWeather, MINSK_FORECAST } from '../../../test-utils.ts';
+import type { SavedLocation } from '../../../core/types.ts';
+import {
+  jsonResponse,
+  stubFetch,
+  makeWeather,
+  MINSK_FORECAST,
+} from '../../../testing/test-utils.ts';
 import {
   savedLocationsReducer,
   type SavedLocationsAction,
@@ -15,6 +20,8 @@ function makeLocation(overrides: Partial<SavedLocation> = {}): SavedLocation {
     name: 'Berlin — Germany',
     latitude: 52.52,
     longitude: 13.41,
+    countryCode: 'DE',
+    timezone: 'Europe/Berlin',
     units: 'metric',
     weather: makeWeather({
       temperature: 20,
@@ -59,6 +66,10 @@ describe('SavedLocationItem', () => {
     render(<Harness initial={makeLocation()} />);
 
     expect(screen.getByText('Berlin — Germany')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Country flag' })).toHaveAttribute(
+      'src',
+      'https://open-meteo.com/images/country-flags/de.svg',
+    );
     expect(screen.getByText(/20°C/u)).toBeInTheDocument();
     expect(screen.getByText(/Partly cloudy/u)).toBeInTheDocument();
     expect(screen.getByText(/87%/u)).toBeInTheDocument();
@@ -121,6 +132,57 @@ describe('SavedLocationItem', () => {
     await user.click(screen.getByRole('button', { name: 'Remove Berlin — Germany' }));
 
     expect(screen.queryByText('Berlin — Germany')).not.toBeInTheDocument();
+  });
+
+  it('ignores the in-flight response when the item is removed mid-fetch', async () => {
+    let resolveFetch!: (response: Response) => void;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveFetch = resolve;
+          }),
+      ) as unknown as typeof fetch,
+    );
+    const user = userEvent.setup();
+    render(<Harness initial={makeLocation({ weather: undefined, status: 'idle' })} />);
+
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Remove Berlin — Germany' }));
+    expect(screen.queryByText('Berlin — Germany')).not.toBeInTheDocument();
+
+    // The response arrives after the item is gone — nothing may resurrect or crash.
+    resolveFetch(jsonResponse(MINSK_FORECAST));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
+    expect(screen.queryByText('Berlin — Germany')).not.toBeInTheDocument();
+  });
+
+  it('ignores an in-flight failure when the item is removed mid-fetch', async () => {
+    let rejectFetch!: (error: unknown) => void;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>((_resolve, reject) => {
+            rejectFetch = reject;
+          }),
+      ) as unknown as typeof fetch,
+    );
+    const user = userEvent.setup();
+    render(<Harness initial={makeLocation({ weather: undefined, status: 'idle' })} />);
+
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Remove Berlin — Germany' }));
+
+    // The failure arrives after the item is gone — no error may surface anywhere.
+    rejectFetch(new TypeError('network down'));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('shows the stored error state with the human-readable message', () => {

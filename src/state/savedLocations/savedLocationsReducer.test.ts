@@ -1,4 +1,4 @@
-import type { SavedLocation } from '../../types.ts';
+import type { SavedLocation } from '../../core/types.ts';
 import { savedLocationsReducer } from './savedLocationsReducer.ts';
 
 function makeLocation(overrides: Partial<SavedLocation> = {}): SavedLocation {
@@ -15,6 +15,8 @@ function makeLocation(overrides: Partial<SavedLocation> = {}): SavedLocation {
       windSpeed: 10,
       windDirection: 180,
       code: 2,
+      time: '2026-12-14T12:00',
+      timezone: 'Europe/Berlin',
       fetchedAt: 1000,
     },
     status: 'success',
@@ -64,6 +66,15 @@ describe('savedLocationsReducer', () => {
       expect(next[0].weather).toEqual(item.weather);
     });
 
+    it('updates only the targeted item and preserves the others by reference', () => {
+      const target = makeLocation({ id: 'a', status: 'success' });
+      const bystander = makeLocation({ id: 'b', name: 'Untouched' });
+      const next = savedLocationsReducer([target, bystander], { type: 'fetchStarted', id: 'a' });
+      expect(next[0].status).toBe('loading');
+      // Reference equality matters: React re-renders only the item that actually changed.
+      expect(next[1]).toBe(bystander);
+    });
+
     it('fetchSucceeded stores the weather and marks success', () => {
       const weather = {
         temperature: 12,
@@ -72,6 +83,8 @@ describe('savedLocationsReducer', () => {
         windSpeed: 15,
         windDirection: 90,
         code: 61,
+        time: '2026-12-14T12:00',
+        timezone: 'Europe/Berlin',
         fetchedAt: 2000,
       };
       const next = savedLocationsReducer([makeLocation({ id: 'a', status: 'loading' })], {
@@ -111,6 +124,8 @@ describe('savedLocationsReducer', () => {
                   windSpeed: 5,
                   windDirection: 0,
                   code: 1,
+                  time: '2026-12-14T12:00',
+                  timezone: 'Europe/Berlin',
                   fetchedAt: 1,
                 },
               }

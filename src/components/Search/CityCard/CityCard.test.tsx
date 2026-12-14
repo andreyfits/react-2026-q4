@@ -1,7 +1,12 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CityCard } from './CityCard.tsx';
-import { jsonResponse, createFetchMock, makeCity, MINSK_FORECAST } from '../../../test-utils.ts';
+import {
+  jsonResponse,
+  createFetchMock,
+  makeCity,
+  MINSK_FORECAST,
+} from '../../../testing/test-utils.ts';
 
 function stubWeather(payload: unknown = MINSK_FORECAST, status = 200): void {
   vi.stubGlobal(
@@ -10,9 +15,9 @@ function stubWeather(payload: unknown = MINSK_FORECAST, status = 200): void {
   );
 }
 
-function renderCard(
-  overrides: Partial<Parameters<typeof CityCard>[0]> = {},
-): { onSave: ReturnType<typeof vi.fn> } {
+function renderCard(overrides: Partial<Parameters<typeof CityCard>[0]> = {}): {
+  onSave: ReturnType<typeof vi.fn>;
+} {
   // The spy is created outside the props object so its type stays a Mock —
   // spreading overrides would otherwise widen it to a union with the plain signature.
   const onSave = vi.fn();
@@ -39,9 +44,103 @@ describe('CityCard', () => {
     expect(screen.getByText('Minsk — Minsk City, Belarus')).toBeInTheDocument();
     expect(screen.getByText(/53.90° N, 27.57° E/u)).toBeInTheDocument();
     expect(screen.getByText(/pop\. 1,742,124/u)).toBeInTheDocument();
+    expect(screen.getByText(/Europe\/Minsk/u)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Flag of Belarus' })).toHaveAttribute(
+      'src',
+      'https://open-meteo.com/images/country-flags/by.svg',
+    );
     expect(screen.getByRole('button', { name: 'Show weather' })).toBeInTheDocument();
     // No automatic request: weather is strictly on demand.
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('formats southern and western coordinates and omits missing metadata', () => {
+    stubWeather();
+    renderCard({
+      city: makeCity({
+        name: 'Rio',
+        latitude: -22.9068,
+        longitude: -43.1729,
+        population: undefined,
+        timezone: undefined,
+      }),
+    });
+
+    expect(screen.getByText(/22.91° S, 43.17° W/u)).toBeInTheDocument();
+    expect(screen.queryByText(/pop\./u)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Europe\//u)).not.toBeInTheDocument();
+  });
+
+  it('discards the stale response when a units change supersedes the in-flight request', async () => {
+    let resolveFirst!: (response: Response) => void;
+    let call = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        call += 1;
+        if (call === 1) {
+          return new Promise<Response>((resolve) => {
+            resolveFirst = resolve;
+          });
+        }
+        return Promise.resolve(jsonResponse(MINSK_FORECAST));
+      }) as unknown as typeof fetch,
+    );
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const city = makeCity();
+    const { rerender } = render(
+      <CityCard city={city} units="metric" isSaved={false} onSave={onSave} />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Show weather' }));
+    // The user flips units mid-flight: the first request is aborted, a fresh one starts.
+    rerender(<CityCard city={city} units="imperial" isSaved={false} onSave={onSave} />);
+    // The stale metric response arrives late — it must not overwrite the imperial one.
+    resolveFirst(
+      jsonResponse({
+        ...MINSK_FORECAST,
+        current: { ...MINSK_FORECAST.current, temperature_2m: 99 },
+      }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('4°F')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('99°F')).not.toBeInTheDocument();
+  });
+
+  it('discards a stale failure when a units change supersedes the in-flight request', async () => {
+    let rejectFirst!: (error: unknown) => void;
+    let call = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        call += 1;
+        if (call === 1) {
+          return new Promise<Response>((_resolve, reject) => {
+            rejectFirst = reject;
+          });
+        }
+        return Promise.resolve(jsonResponse(MINSK_FORECAST));
+      }) as unknown as typeof fetch,
+    );
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const city = makeCity();
+    const { rerender } = render(
+      <CityCard city={city} units="metric" isSaved={false} onSave={onSave} />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Show weather' }));
+    rerender(<CityCard city={city} units="imperial" isSaved={false} onSave={onSave} />);
+    // The superseded request fails late — its error must not surface.
+    rejectFirst(new TypeError('network down'));
+
+    await waitFor(() => {
+      expect(screen.getByText('4°F')).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('fetches and displays rich weather after clicking Show weather', async () => {
