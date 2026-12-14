@@ -112,3 +112,10 @@
 - **Decision & justification:** (C), ticking. Open-Meteo's `current.time` is quantized to 15-minute model steps — at 23:53 it still reads 23:45 no matter how often you refresh, because it says when the data was measured, not what time it is. Relabeling would be honest but answers a question nobody asks; a label that says "Local time" owes the user the local time. `Intl.DateTimeFormat` carries the full IANA database including DST, so the conversion is exact for any zone with zero manual offset arithmetic — `hourCycle: 'h23'` because the default cycle prints midnight as 24:0x. The display re-renders once a second: a clock that freezes in a long-lived tab is just the next bug report. Formatters are cached per timezone because constructing them is the expensive part, and unknown zones hide the cell — a wrong clock is worse than no clock.
 - **Concepts explained:** observation time vs wall-clock time — weather data is a snapshot, a clock is not; why API quirks (15-minute quantization) must shape UI semantics instead of leaking into the interface unexplained.
 - **TODO:** none.
+
+## 2026-12-15 — Final verification after imagery, timezone and coverage work
+
+- `pnpm test` — 151 tests passing: flag rendering, icon grouping across all WMO kinds, local-time conversion and ticking, stale-request supersede races, and the integration flow end to end.
+- `pnpm coverage` — 100% statements, branches, functions and lines on production code.
+- `pnpm lint` — zero errors. `pnpm format` — clean. `pnpm build` — clean. `pnpm verify:harness` — intact.
+- Live URL re-verified after redeploy: https://andreyfits.github.io/react-2026-q4/functional-components/
