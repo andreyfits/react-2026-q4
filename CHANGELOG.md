@@ -80,3 +80,11 @@
 - `pnpm verify:harness` — intact.
 - Husky hooks are the template's originals: pre-commit runs verify+lint+format, pre-push runs verify+test.
 - Live URL: https://andreyfits.github.io/react-2026-q4/functional-components/
+
+## 2026-12-14 — Timezone and observation time: resolved by the API, not by us
+
+- **Did:** The weather request now passes `timezone=auto`; the snapshot carries `time` (observation time as local ISO without offset) and `timezone` (the IANA name) and the details view shows them. Geocoding results carry the place's `timezone` too, so cards can show it before any weather is loaded.
+- **Options considered:** (1) Compute local time on the client from `utc_offset_seconds` — correct but arithmetic we have to get right at every usage site. (2) Ask the API for `timezone=auto` so `current.time` arrives already as the location's clock reading. (3) Show only the fetch time in the user's own timezone. Criteria: whose clock does the user actually care about (the location's — "it's 15:30 and raining _there_"), how much conversion logic exists to get wrong. Reading: Open-Meteo docs → timezone parameter.
+- **Decision & justification:** Chose (2). The API already knows the coordinates' timezone — replicating that resolution client-side is pure liability. The stored string is a local clock reading _without_ offset, so displaying it is plain string formatting (`core/time/formatObservationTime.ts`) with zero timezone arithmetic anywhere in the app. The formatter intentionally does not go through `Date` — parsing "2026-12-14T15:30" as a Date would reinterpret it in the host timezone and undo the whole point.
+- **Concepts explained:** the difference between an instant (timestamp) and a clock reading (local time); why "ISO without offset" is exactly the right shape for "the time as observed there".
+- **TODO:** none.
