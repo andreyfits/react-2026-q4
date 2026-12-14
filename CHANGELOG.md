@@ -47,3 +47,11 @@
 - **Decision & justification:** Chose (3). Handlers are outside React's cleanup model — nothing aborts their promises on unmount. Counters retrigger effects but are artificial dependencies linters rightly flag. When `status` itself is the trigger, the dependency list is exactly the values the effect uses, and "a request is in flight" has a single source of truth. For saved items, the reducer ignoring unknown ids covers the remove-while-fetching race; the abort covers unmount.
 - **Concepts explained:** why this is not the discouraged "fetching in effects" pattern — effects-for-external-synchronization is the canonical legitimate use; the discouragement targets deriving renderable state in effects. Also: why cleanup must both abort AND guard the resolution handler (abort events race with already-resolved promises).
 - **TODO:** none.
+
+## 2026-12-14 — Project structure: co-location by component
+
+- **Did:** Organized `src/` as `core/` (API + pure helpers, one folder per domain), `hooks/`, `state/`, and `components/` with one folder per component containing the component, its CSS module and its test together.
+- **Options considered:** (1) Flat `components/` with one global stylesheet and a separate `tests/` tree. (2) Co-located folders with CSS modules. Criteria: how easy it is to move or delete a feature, whether class names can collide, where a newcomer looks for the test of X. Reading: React docs on thinking in components; common community conventions.
+- **Decision & justification:** Chose (2). A component is its logic + its styles + its tests — deleting or moving the folder deletes or moves the feature. CSS modules make class names local by construction, so names stay short and never collide; the few genuinely shared styles (buttons, tokens) stay in one small global stylesheet.
+- **Concepts explained:** co-location as a dependency-direction tool; what CSS modules compile to and why `:local` scoping removes the need for BEM-style name hygiene.
+- **TODO:** none.
