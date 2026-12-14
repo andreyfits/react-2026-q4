@@ -19,6 +19,9 @@ import react from '@vitejs/plugin-react';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // Relative asset paths: the app deploys into a per-branch subfolder of the
+  // Pages site (<pages>/functional-components/), and './' works at any subpath.
+  base: './',
   test: {
     globals: true,
     environment: 'jsdom',
