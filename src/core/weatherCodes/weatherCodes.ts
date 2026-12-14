@@ -36,3 +36,53 @@ const WEATHER_DESCRIPTIONS: Record<number, string> = {
 export function describeWeatherCode(code: number): string {
   return WEATHER_DESCRIPTIONS[code] ?? 'Unknown weather';
 }
+
+/**
+ * Visual groups of WMO codes — many codes share one icon because they differ in
+ * intensity, not in kind (light/moderate/heavy rain is still rain).
+ */
+export type WeatherGroup =
+  | 'clear'
+  | 'partly-cloudy'
+  | 'overcast'
+  | 'fog'
+  | 'drizzle'
+  | 'rain'
+  | 'snow'
+  | 'thunderstorm'
+  | 'unknown';
+
+const GROUP_BY_CODE: Record<number, WeatherGroup> = {
+  0: 'clear',
+  1: 'clear',
+  2: 'partly-cloudy',
+  3: 'overcast',
+  45: 'fog',
+  48: 'fog',
+  51: 'drizzle',
+  53: 'drizzle',
+  55: 'drizzle',
+  56: 'drizzle',
+  57: 'drizzle',
+  61: 'rain',
+  63: 'rain',
+  65: 'rain',
+  66: 'rain',
+  67: 'rain',
+  80: 'rain',
+  81: 'rain',
+  82: 'rain',
+  71: 'snow',
+  73: 'snow',
+  75: 'snow',
+  77: 'snow',
+  85: 'snow',
+  86: 'snow',
+  95: 'thunderstorm',
+  96: 'thunderstorm',
+  99: 'thunderstorm',
+};
+
+export function weatherCodeGroup(code: number): WeatherGroup {
+  return GROUP_BY_CODE[code] ?? 'unknown';
+}
