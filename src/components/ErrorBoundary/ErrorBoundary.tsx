@@ -43,7 +43,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <h1>Something went wrong</h1>
           <p>The application crashed unexpectedly. You can try to continue where you left off.</p>
           <pre className={styles.details}>{this.state.error.message}</pre>
-          <button type="button" onClick={this.handleReset}>
+          <button type="button" className="button" onClick={this.handleReset}>
             Try again
           </button>
         </main>
