@@ -39,3 +39,11 @@
 - **Decision & justification:** Chose (A). On catch the subtree is already unmounted, so recovery means resetting boundary state and letting it re-render fresh — cheap to implement, much better than a dead page. The error message is shown because this is a learning project; a production app might show less.
 - **Concepts explained:** why the boundary must be a class (hooks have no `getDerivedStateFromError`/`componentDidCatch` equivalent — the one allowed class component); why errors in event handlers do NOT propagate to boundaries — so `ThrowButton` throws during the render _after_ the click, not inside the handler.
 - **TODO:** none.
+
+## 2026-12-14 — Fetching in effects: the status-driven lifecycle
+
+- **Did:** Every request — city search, per-card weather, saved-item refresh — runs through `useEffect` with `AbortController` cleanup. User-triggered transitions to `loading` happen in event handlers; the effect observes `status` and performs the network synchronization.
+- **Options considered:** (1) Fetch directly in event handlers (`onClick` async), effects unused. (2) Fetch in effects keyed on artificial counters. (3) Status-driven: handlers only record intent (`loading`), effects perform the fetch whenever status says a request should be in flight. Criteria: cleanup on unmount/removal, no duplicate requests, no state updates after unmount, no artificial dependencies. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** Chose (3). Handlers are outside React's cleanup model — nothing aborts their promises on unmount. Counters retrigger effects but are artificial dependencies linters rightly flag. When `status` itself is the trigger, the dependency list is exactly the values the effect uses, and "a request is in flight" has a single source of truth. For saved items, the reducer ignoring unknown ids covers the remove-while-fetching race; the abort covers unmount.
+- **Concepts explained:** why this is not the discouraged "fetching in effects" pattern — effects-for-external-synchronization is the canonical legitimate use; the discouragement targets deriving renderable state in effects. Also: why cleanup must both abort AND guard the resolution handler (abort events race with already-resolved promises).
+- **TODO:** none.
