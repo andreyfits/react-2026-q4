@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { CachedWeather, Units } from '../../core/types.ts';
 import {
   compassDirection,
@@ -5,7 +6,7 @@ import {
   windSpeedUnit,
 } from '../../core/temperature/formatTemperature.ts';
 import { describeWeatherCode } from '../../core/weatherCodes/weatherCodes.ts';
-import { formatObservationTime } from '../../core/time/formatObservationTime.ts';
+import { formatLocalTime } from '../../core/time/formatLocalTime.ts';
 import { WeatherIcon } from '../WeatherIcon/WeatherIcon.tsx';
 import styles from './WeatherDetails.module.css';
 
@@ -16,6 +17,19 @@ interface WeatherDetailsProps {
 
 /** Shared detailed weather readout — used by search result cards and saved locations alike. */
 export function WeatherDetails({ weather, units }: WeatherDetailsProps) {
+  // "Local time" is a clock, so it must advance like one: re-render once a second
+  // and the displayed minute is never stale, even in a long-lived tab.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(new Date());
+    }, 1000);
+    return () => {
+      clearInterval(timer);
+    };
+  }, []);
+  const localTime = formatLocalTime(weather.timezone, now);
+
   return (
     <div className={styles.details}>
       <div className={styles.headline}>
@@ -39,13 +53,15 @@ export function WeatherDetails({ weather, units }: WeatherDetailsProps) {
             {compassDirection(weather.windDirection)}
           </dd>
         </div>
-        <div className={styles.cell}>
-          <dt>Local time</dt>
-          <dd>
-            {formatObservationTime(weather.time) ?? weather.time}
-            <span className={styles.timezone}> {weather.timezone}</span>
-          </dd>
-        </div>
+        {localTime !== null ? (
+          <div className={styles.cell}>
+            <dt>Local time</dt>
+            <dd>
+              {localTime}
+              <span className={styles.timezone}> {weather.timezone}</span>
+            </dd>
+          </div>
+        ) : null}
       </dl>
     </div>
   );
