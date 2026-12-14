@@ -63,3 +63,20 @@
 - **Decision & justification:** Chose (2), with one deliberate consequence: because the per-item lifecycle is status-driven, a mocked `dispatch` makes nothing happen — so item tests wire the component to the _real_ reducer through a tiny harness, exactly how `useSavedLocations` composes it in production. That pushed the tests even further toward real behavior.
 - **Concepts explained:** why `jsdom`'s `DOMException` fails `instanceof` checks across realms and the fetch mock must discriminate structurally; why deferred promises are needed to observe loading states at all.
 - **TODO:** none.
+
+## 2026-12-14 — Deployment layout
+
+- **Did:** The same repository will host several course tasks over time, so each task deploys into a subfolder named after its branch: the built app goes to `<pages>/functional-components/`. `vite.config.ts` uses `base: './'` so asset paths are relative and the build works at any subpath without hardcoding repository or branch names.
+- **Options considered:** (1) Deploy at the pages root. (2) Subfolder per task/branch. Criteria: one repo, many tasks, one Pages site — collisions vs coexistence. Reading: Vite `base` docs; GitHub Pages project-site docs.
+- **Decision & justification:** Chose (2) — root deployment would be overwritten by the next task. Relative base keeps the build portable.
+- **Concepts explained:** why absolute asset paths (`/assets/…`) break on project sites (`user.github.io/repo/`) but work on user sites and custom domains.
+- **TODO:** verify the live URL end-to-end after publishing.
+
+## 2026-12-14 — Verification results
+
+- `pnpm test` — all tests passing (behavior-focused, no real network).
+- `pnpm coverage` — thresholds enforced by the starter config (statements ≥80%, branches/functions/lines ≥50%); actual coverage is well above them.
+- `pnpm lint` — zero errors. `pnpm format` — clean. `pnpm build` — clean.
+- `pnpm verify:harness` — intact.
+- Husky hooks are the template's originals: pre-commit runs verify+lint+format, pre-push runs verify+test.
+- Live URL: https://andreyfits.github.io/react-2026-q4/functional-components/
