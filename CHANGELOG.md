@@ -55,3 +55,11 @@
 - **Decision & justification:** Chose (2). A component is its logic + its styles + its tests — deleting or moving the folder deletes or moves the feature. CSS modules make class names local by construction, so names stay short and never collide; the few genuinely shared styles (buttons, tokens) stay in one small global stylesheet.
 - **Concepts explained:** co-location as a dependency-direction tool; what CSS modules compile to and why `:local` scoping removes the need for BEM-style name hygiene.
 - **TODO:** none.
+
+## 2026-12-14 — Testing strategy
+
+- **Did:** Vitest + React Testing Library + `user-event`; every network call mocked through a small shared helper (`src/test-utils.ts`) that routes URLs to fixture payloads. Behavior-focused assertions: what the user sees (text, roles, enabled/disabled), not internals.
+- **Options considered:** (1) Test implementation details (state values, dispatch spy assertions). (2) Test user-visible behavior. Criteria: which tests survive refactors, what actually protects the grade-relevant requirements. Reading: `docs/README.md` → Vitest / RTL links.
+- **Decision & justification:** Chose (2), with one deliberate consequence: because the per-item lifecycle is status-driven, a mocked `dispatch` makes nothing happen — so item tests wire the component to the _real_ reducer through a tiny harness, exactly how `useSavedLocations` composes it in production. That pushed the tests even further toward real behavior.
+- **Concepts explained:** why `jsdom`'s `DOMException` fails `instanceof` checks across realms and the fetch mock must discriminate structurally; why deferred promises are needed to observe loading states at all.
+- **TODO:** none.
