@@ -1,4 +1,4 @@
-import type { CachedWeather, SavedLocation } from '../../types.ts';
+import type { CachedWeather, SavedLocation } from '../../core/types.ts';
 
 /**
  * Pure, testable update logic for the saved-locations collection.

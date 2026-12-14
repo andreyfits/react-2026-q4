@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { SearchResults } from './SearchResults.tsx';
-import { makeCity } from '../../../test-utils.ts';
+import { makeCity } from '../../../testing/test-utils.ts';
 
 describe('SearchResults', () => {
   it('renders one card per matching place', () => {

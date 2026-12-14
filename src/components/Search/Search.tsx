@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import type { CachedWeather, CityResult, Units } from '../../types.ts';
+import type { CachedWeather, CityResult, Units } from '../../core/types.ts';
 import { useCitySearch } from '../../hooks/useCitySearch/useCitySearch.ts';
 import { UnitSelect } from '../UnitSelect/UnitSelect.tsx';
 import { SearchResults } from './SearchResults/SearchResults.tsx';

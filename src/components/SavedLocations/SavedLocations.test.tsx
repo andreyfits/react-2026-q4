@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import type { SavedLocation } from '../../types.ts';
+import type { SavedLocation } from '../../core/types.ts';
 import { SavedLocations } from './SavedLocations.tsx';
-import { jsonResponse, stubFetch, makeWeather } from '../../test-utils.ts';
-import { MINSK_FORECAST } from '../../test-utils.ts';
+import { jsonResponse, stubFetch, makeWeather } from '../../testing/test-utils.ts';
+import { MINSK_FORECAST } from '../../testing/test-utils.ts';
 
 function makeLocation(id: string, name: string): SavedLocation {
   return {

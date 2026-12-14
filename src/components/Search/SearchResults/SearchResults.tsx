@@ -1,4 +1,4 @@
-import type { CachedWeather, CityResult, Units } from '../../../types.ts';
+import type { CachedWeather, CityResult, Units } from '../../../core/types.ts';
 import { locationId } from '../../../core/api/weather/fetchWeather.ts';
 import { CityCard } from '../CityCard/CityCard.tsx';
 import styles from './SearchResults.module.css';

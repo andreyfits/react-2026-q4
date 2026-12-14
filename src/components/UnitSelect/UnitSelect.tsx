@@ -1,4 +1,4 @@
-import type { Units } from '../../types.ts';
+import type { Units } from '../../core/types.ts';
 import styles from './UnitSelect.module.css';
 
 interface UnitSelectProps {

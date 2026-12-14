@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { CityResult, Status } from '../../types.ts';
+import type { CityResult, Status } from '../../core/types.ts';
 import { fetchCities } from '../../core/api/geocoding/fetchCities.ts';
 import { isAbortError, toUserMessage } from '../../core/api/errors.ts';
 

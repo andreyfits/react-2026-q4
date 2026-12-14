@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import type { SavedLocation } from '../../types.ts';
+import type { SavedLocation } from '../../core/types.ts';
 import {
   savedLocationsReducer,
   type SavedLocationsAction,

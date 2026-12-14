@@ -1,4 +1,4 @@
-import type { Units } from '../../types.ts';
+import type { Units } from '../types.ts';
 
 export function unitSymbol(units: Units): string {
   return units === 'imperial' ? '°F' : '°C';

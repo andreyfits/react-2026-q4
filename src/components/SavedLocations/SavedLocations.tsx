@@ -1,4 +1,4 @@
-import type { SavedLocation } from '../../types.ts';
+import type { SavedLocation } from '../../core/types.ts';
 import type { SavedLocationsAction } from '../../state/savedLocations/savedLocationsReducer.ts';
 import { SavedLocationItem } from './SavedLocationItem/SavedLocationItem.tsx';
 import styles from './SavedLocations.module.css';
