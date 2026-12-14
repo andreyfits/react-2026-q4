@@ -1,5 +1,5 @@
 import { fetchCities, formatCityName } from './fetchCities.ts';
-import { jsonResponse, createFetchMock, MINSK_GEOCODING } from '../../../test-utils.ts';
+import { jsonResponse, createFetchMock, MINSK_GEOCODING } from '../../../testing/test-utils.ts';
 
 function stubOnce(payload: unknown, status = 200): typeof fetch {
   const mock = createFetchMock(() => jsonResponse(payload, { status }));
@@ -20,6 +20,14 @@ describe('fetchCities', () => {
     expect(results).toHaveLength(3);
     expect(results[0]).toMatchObject({ name: 'Minsk', country: 'Belarus', admin1: 'Minsk City' });
     expect(results[1]).toMatchObject({ country: 'United States' });
+  });
+
+  it('maps the ISO country code and the place timezone from the wire format', async () => {
+    stubOnce(MINSK_GEOCODING);
+    const results = await fetchCities('Minsk', controller().signal);
+    // snake_case over the wire (country_code) becomes camelCase in the domain model.
+    expect(results[0]).toMatchObject({ countryCode: 'BY', timezone: 'Europe/Minsk' });
+    expect(results[1]).toMatchObject({ countryCode: 'US', timezone: 'America/New_York' });
   });
 
   it('passes the encoded query and asks for several candidates', async () => {

@@ -1,5 +1,5 @@
 import { fetchWeather, locationId } from './fetchWeather.ts';
-import { jsonResponse, createFetchMock, MINSK_FORECAST } from '../../../test-utils.ts';
+import { jsonResponse, createFetchMock, MINSK_FORECAST } from '../../../testing/test-utils.ts';
 
 function stubOnce(payload: unknown, status = 200): typeof fetch {
   const mock = createFetchMock(() => jsonResponse(payload, { status }));
@@ -24,6 +24,8 @@ describe('fetchWeather', () => {
       windSpeed: 14.4,
       windDirection: 220,
       code: 3,
+      time: '2026-12-14T15:30',
+      timezone: 'Europe/Minsk',
     });
     expect(typeof weather.fetchedAt).toBe('number');
   });
@@ -58,6 +60,26 @@ describe('fetchWeather', () => {
     const url = String((mock as ReturnType<typeof vi.fn>).mock.calls[0][0]);
     expect(url).toContain('temperature_unit=fahrenheit');
     expect(url).toContain('wind_speed_unit=mph');
+  });
+
+  it('asks the API to resolve the location timezone itself', async () => {
+    const mock = stubOnce(MINSK_FORECAST);
+    await fetchWeather(53.9, 27.56, 'metric', controller().signal);
+    const url = String((mock as ReturnType<typeof vi.fn>).mock.calls[0][0]);
+    // timezone=auto — current.time arrives already local to the location.
+    expect(url).toContain('timezone=auto');
+  });
+
+  it('rejects the payload when the observation time or timezone is missing', async () => {
+    stubOnce({ current: { ...MINSK_FORECAST.current, time: undefined } });
+    await expect(fetchWeather(1, 2, 'metric', controller().signal)).rejects.toThrow(
+      /incomplete data/u,
+    );
+
+    stubOnce({ ...MINSK_FORECAST, timezone: undefined });
+    await expect(fetchWeather(1, 2, 'metric', controller().signal)).rejects.toThrow(
+      /incomplete data/u,
+    );
   });
 
   it('throws a readable message when fields are missing', async () => {
