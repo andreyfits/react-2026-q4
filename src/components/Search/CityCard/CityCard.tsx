@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { CachedWeather, CityResult, Status, Units } from '../../../types.ts';
+import type { CachedWeather, CityResult, Status, Units } from '../../../core/types.ts';
 import { fetchWeather, locationId } from '../../../core/api/weather/fetchWeather.ts';
 import { formatCityName } from '../../../core/api/geocoding/fetchCities.ts';
 import { isAbortError, toUserMessage } from '../../../core/api/errors.ts';
 import { WeatherDetails } from '../../WeatherDetails/WeatherDetails.tsx';
+import { CountryFlag } from '../../CountryFlag/CountryFlag.tsx';
 import styles from './CityCard.module.css';
 
 interface CityCardProps {
@@ -65,24 +66,22 @@ export function CityCard({ city, units, isSaved, onSave }: CityCardProps) {
   }, [status, city.latitude, city.longitude, units]);
 
   function handleShowWeather(): void {
-    if (status !== 'loading') {
-      setFetchState((previous) => ({ ...previous, status: 'loading' }));
-    }
-  }
-
-  function handleSave(): void {
-    if (weather) {
-      onSave(city, weather, weatherUnits);
-    }
+    // Every control that calls this exists only in idle/error/success states —
+    // in the loading state there is no button on screen that could retrigger it.
+    setFetchState((previous) => ({ ...previous, status: 'loading' }));
   }
 
   return (
     <li className={styles.card} data-testid={`city-card-${id}`}>
       <div className={styles.header}>
-        <span className={styles.name}>{formatCityName(city)}</span>
+        <span className={styles.nameRow}>
+          <CountryFlag countryCode={city.countryCode} country={city.country} />
+          <span className={styles.name}>{formatCityName(city)}</span>
+        </span>
         <span className={styles.geo}>
           {formatCoordinates(city.latitude, city.longitude)}
           {city.population ? ` · pop. ${city.population.toLocaleString()}` : ''}
+          {city.timezone ? ` · ${city.timezone}` : ''}
         </span>
       </div>
 
@@ -112,7 +111,9 @@ export function CityCard({ city, units, isSaved, onSave }: CityCardProps) {
             <button
               type="button"
               className="button"
-              onClick={handleSave}
+              // Renders only inside the success branch, where weather is already
+              // narrowed to present — no runtime re-check needed.
+              onClick={() => onSave(city, weather, weatherUnits)}
               disabled={isSaved}
               aria-label={`Save ${city.name}`}
             >

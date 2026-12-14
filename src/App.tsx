@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { CachedWeather, CityResult, Units } from './types.ts';
+import type { CachedWeather, CityResult, Units } from './core/types.ts';
 import { useSavedLocations } from './hooks/useSavedLocations/useSavedLocations.ts';
 import { locationId } from './core/api/weather/fetchWeather.ts';
 import { formatCityName } from './core/api/geocoding/fetchCities.ts';
@@ -22,6 +22,8 @@ export function App() {
         name: formatCityName(city),
         latitude: city.latitude,
         longitude: city.longitude,
+        countryCode: city.countryCode,
+        timezone: city.timezone,
         units: weatherUnits,
         weather,
         status: 'success',

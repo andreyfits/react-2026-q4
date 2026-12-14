@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App.tsx';
-import { weatherServiceFetch, MINSK_GEOCODING, MINSK_FORECAST } from './test-utils.ts';
+import { weatherServiceFetch, MINSK_GEOCODING, MINSK_FORECAST } from './testing/test-utils.ts';
 
 function stubService(geocoding: unknown = MINSK_GEOCODING, forecast: unknown = MINSK_FORECAST) {
   vi.stubGlobal('fetch', weatherServiceFetch(geocoding, forecast));
@@ -160,9 +160,11 @@ describe('App', () => {
       expect(screen.getByTestId('saved-location-loc_53.9002_27.5665')).toBeInTheDocument();
     });
 
-    // A colder front moves in.
+    // A colder front moves in — same place, same timezone, new readings.
     stubService(MINSK_GEOCODING, {
+      ...MINSK_FORECAST,
       current: {
+        ...MINSK_FORECAST.current,
         temperature_2m: -8,
         apparent_temperature: -13,
         relative_humidity_2m: 92,

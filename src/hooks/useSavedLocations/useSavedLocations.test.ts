@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import type { SavedLocation } from '../../types.ts';
+import type { SavedLocation } from '../../core/types.ts';
 import { useSavedLocations } from './useSavedLocations.ts';
 
 const STORAGE_KEY = 'weather-dashboard:saved-locations';
@@ -18,6 +18,8 @@ function makeLocation(id: string): SavedLocation {
       windSpeed: 8,
       windDirection: 270,
       code: 1,
+      time: '2026-12-14T12:00',
+      timezone: 'Europe/Berlin',
       fetchedAt: 100,
     },
     status: 'success',

@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
-import type { SavedLocation } from '../../../types.ts';
+import type { SavedLocation } from '../../../core/types.ts';
 import type { SavedLocationsAction } from '../../../state/savedLocations/savedLocationsReducer.ts';
 import { fetchWeather } from '../../../core/api/weather/fetchWeather.ts';
 import { isAbortError, toUserMessage } from '../../../core/api/errors.ts';
 import { WeatherDetails } from '../../WeatherDetails/WeatherDetails.tsx';
+import { CountryFlag } from '../../CountryFlag/CountryFlag.tsx';
 import styles from './SavedLocationItem.module.css';
 
 interface SavedLocationItemProps {
@@ -61,15 +62,16 @@ export function SavedLocationItem({ location, dispatch }: SavedLocationItemProps
   }, [shouldFetch, status, id, latitude, longitude, units, dispatch]);
 
   function handleRefetch() {
-    if (!isLoading) {
-      dispatch({ type: 'fetchStarted', id });
-    }
+    // The Refresh button is disabled while loading, so this can only fire
+    // from a non-loading state — dispatching unconditionally is safe.
+    dispatch({ type: 'fetchStarted', id });
   }
 
   return (
     <li className={styles.card} data-testid={`saved-location-${location.id}`}>
       <div className={styles.info}>
         <div className={styles.titleRow}>
+          <CountryFlag countryCode={location.countryCode} />
           <span className={styles.name}>{location.name}</span>
           {location.weather && !isLoading ? (
             <span className={styles.meta}>
