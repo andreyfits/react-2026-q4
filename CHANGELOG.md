@@ -15,3 +15,11 @@
 - **Decision & justification:** Chose (2). The API boundary is the one place that should know about `origin.name` being nested or `episode` being a URL list — inside the app a character has an `origin: string` and an `episodeCount: number`. Co-location means deleting a feature's folder deletes the feature.
 - **Concepts explained:** an anti-corruption layer in miniature — why mapping at the boundary is cheap insurance even when the shapes are similar today.
 - **TODO:** none.
+
+## 2026-12-16 — API layer: a filter-miss 404 is data, not failure
+
+- **Did:** Implemented `fetchCharacters(page, search, signal?)`. The Rick & Morty API answers a filter that matched nothing with HTTP 404 and an `{ error }` body — the fetcher translates exactly that case into a `NoResultsError` domain error; any other non-OK status throws a plain error.
+- **Options considered:** (1) Treat every 404 as a failure and show the error state. (2) Inspect the 404 body and treat the documented filter-miss as a valid empty result. (3) Catch 404s in the component. Criteria: whose job is it to know the API's 404 semantics; what the UI should distinguish (empty result vs broken request). Reading: the API's REST docs — filtering section.
+- **Decision & justification:** Chose (2), at the boundary. Semantically "nothing matched" is a successful query with an empty answer set — the user typed a name that doesn't exist, which is not a failure and shouldn't look like one. The component decides how to render each case, but it shouldn't have to know that this particular API overloads 404.
+- **Concepts explained:** why `instanceof` domain errors beat string-sniffing at call sites; why the fetcher accepts an `AbortSignal` even though nothing cancels yet — pagination and search will make requests supersede each other within a day.
+- **TODO:** none.
