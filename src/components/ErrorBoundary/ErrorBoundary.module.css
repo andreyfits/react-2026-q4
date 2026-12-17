@@ -1,0 +1,28 @@
+.fallback {
+  max-width: 36rem;
+  margin: 4rem auto;
+  padding: 2rem;
+  border: 1px solid var(--danger-border);
+  border-radius: 1rem;
+  background: var(--danger-soft);
+  text-align: center;
+}
+
+.fallback h1 {
+  margin: 0 0 0.5rem;
+  color: var(--danger);
+  font-size: 1.5rem;
+}
+
+.details {
+  margin: 1rem auto;
+  padding: 0.75rem;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 6%);
+  font-size: 0.8rem;
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
