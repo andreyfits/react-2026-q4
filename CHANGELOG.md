@@ -31,3 +31,11 @@
 - **Decision & justification:** Chose (2). Loaders pay off when mutations, revalidation and coordinated pending states enter the picture; here they would mostly relocate the same logic behind a bigger API surface. Testing stays close to what the course already practiced — stub `fetch`, render with `MemoryRouter`, assert on behavior — instead of `createMemoryRouter` boilerplate that buys nothing at this size.
 - **Concepts explained:** what a loader actually is (a data-fetching contract hoisted into the route tree so the router can coordinate it) and why coordination is exactly what this app doesn't need yet.
 - **TODO:** none.
+
+## 2026-12-17 — Pagination: a windowed control, and the ES2023 bump
+
+- **Did:** Built the pagination as a window of pages around the current one with first/last always reachable and ellipses for the gaps, plus prev/next controls with proper disabled and `aria-current` states. Bumped `tsconfig` target/lib to ES2023 because the window builder uses `Array#toSorted` (the lint-preferred non-mutating sort) and ES2022 doesn't type it.
+- **Options considered:** (1) Prev/next only. (2) Every page number (the API reports ~42 pages). (3) A windowed control. Criteria: what a user can actually operate; what survives a cross-checker clicking around. Reading: common pagination UX patterns.
+- **Decision & justification:** Chose (3). Forty-two buttons is noise; prev/next alone can't jump. The window is small pure logic (`pageItems`) — exactly the kind of function that earns its unit tests. On the language bump: every evergreen browser and Node 24 implement ES2023 natively, so targeting it is not a compatibility risk.
+- **Concepts explained:** why non-mutating array methods (`toSorted`, `toSpliced`) exist — mutation during render logic is a React footgun the language now helps avoid.
+- **TODO:** none.
