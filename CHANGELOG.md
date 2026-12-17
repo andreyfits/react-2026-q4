@@ -23,3 +23,11 @@
 - **Decision & justification:** Chose (2), at the boundary. Semantically "nothing matched" is a successful query with an empty answer set — the user typed a name that doesn't exist, which is not a failure and shouldn't look like one. The component decides how to render each case, but it shouldn't have to know that this particular API overloads 404.
 - **Concepts explained:** why `instanceof` domain errors beat string-sniffing at call sites; why the fetcher accepts an `AbortSignal` even though nothing cancels yet — pagination and search will make requests supersede each other within a day.
 - **TODO:** none.
+
+## 2026-12-17 — Router mode: declarative over data mode
+
+- **Did:** Chose how React Router is wired: `<Routes>`/`<Route>` composition with fetching inside components, not a data router with loaders.
+- **Options considered:** (1) Data mode (`createBrowserRouter`, loaders/actions). (2) Declarative mode with component-driven fetching. Criteria: this app's size (two small GETs); where loading/error should be handled (per-panel — the list must not block on the detail and vice versa); testability with the harness knowledge already acquired. Reading: `docs/router.md` → _Getting Started_ and the data-router links.
+- **Decision & justification:** Chose (2). Loaders pay off when mutations, revalidation and coordinated pending states enter the picture; here they would mostly relocate the same logic behind a bigger API surface. Testing stays close to what the course already practiced — stub `fetch`, render with `MemoryRouter`, assert on behavior — instead of `createMemoryRouter` boilerplate that buys nothing at this size.
+- **Concepts explained:** what a loader actually is (a data-fetching contract hoisted into the route tree so the router can coordinate it) and why coordination is exactly what this app doesn't need yet.
+- **TODO:** none.
