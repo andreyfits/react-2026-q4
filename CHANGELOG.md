@@ -39,3 +39,11 @@
 - **Decision & justification:** Chose (3). Forty-two buttons is noise; prev/next alone can't jump. The window is small pure logic (`pageItems`) — exactly the kind of function that earns its unit tests. On the language bump: every evergreen browser and Node 24 implement ES2023 natively, so targeting it is not a compatibility risk.
 - **Concepts explained:** why non-mutating array methods (`toSorted`, `toSpliced`) exist — mutation during render logic is a React footgun the language now helps avoid.
 - **TODO:** none.
+
+## 2026-12-17 — URL schema: query string for list state, path param for the detail
+
+- **Did:** Fixed the URL design before building pages on it: `/?page=2&search=rick` carries the list state; `/character/:id` is a nested child route rendering the detail through the catalog's `<Outlet>`; a shared layout wraps everything with its own `<Outlet>`. Wired `BrowserRouter` with a basename derived from Vite's base so the app can live under a subpath when deployed.
+- **Options considered:** (1) Everything in the query string (`/?page=2&details=1`). (2) Everything in the path (`/page/2/character/1`). (3) Hybrid: query for the list's filter state, path param for the detail. Criteria: the FAQ's requirement that `?page=1` is always present; the spec's demand that the detail be "a route with a param"; shareable links; back/forward behavior. Reading: `docs/router.md` → _Basic Routing_ and _Hooks_ (`useSearchParams`, `useParams`).
+- **Decision & justification:** Chose (3) — it's the only reading that satisfies both hard requirements at once: the FAQ nails the page into the query string, and `?details=1` would not be "a route with a param" while `/character/1` is. It also composes correctly: `/character/1?page=2&search=rick` carries everything, and closing the detail is just navigating back to `/` with the query string preserved.
+- **Concepts explained:** the URL as the single source of truth — if a piece of visible state isn't in the URL, a shared link can't reproduce it and the back button can't reach it.
+- **TODO:** none.

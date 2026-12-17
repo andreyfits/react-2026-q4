@@ -14,6 +14,7 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
 
 const rootElement = document.querySelector('#root');
@@ -21,8 +22,16 @@ if (!rootElement) {
   throw new Error('Root element #root was not found in index.html');
 }
 
+// Vite serves the dev server and preview at "/", but the deployed app lives under
+// a sub-path — import.meta.env.BASE_URL is the one place that knows the difference.
+const basename = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL.slice(0, -1)
+  : import.meta.env.BASE_URL;
+
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <BrowserRouter basename={basename}>
+      <App />
+    </BrowserRouter>
   </StrictMode>,
 );
