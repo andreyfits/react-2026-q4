@@ -47,3 +47,19 @@
 - **Decision & justification:** Chose (3) — it's the only reading that satisfies both hard requirements at once: the FAQ nails the page into the query string, and `?details=1` would not be "a route with a param" while `/character/1` is. It also composes correctly: `/character/1?page=2&search=rick` carries everything, and closing the detail is just navigating back to `/` with the query string preserved.
 - **Concepts explained:** the URL as the single source of truth — if a piece of visible state isn't in the URL, a shared link can't reproduce it and the back button can't reach it.
 - **TODO:** none.
+
+## 2026-12-18 — Search: debounced write into the URL, page reset to 1
+
+- **Did:** The search input keeps keystrokes in local state (typing must feel instant), writes `?search=` after 400 ms of quiet, drops the param when cleared, and always resets `page` to 1 on a new search. Bare URLs normalize to `?page=1` via a replace-navigation. External URL changes (back/forward, pasted links) flow back into the input by adjusting state during render.
+- **Options considered:** (1) Write every keystroke straight into the URL. (2) Debounce. (3) A search button/submit. Criteria: number of history entries and requests per typed word; what the FAQ's examples imply about typed search. Reading: `useSearchParams` docs; debounce as a UI pattern.
+- **Decision & justification:** Chose (2). Per-keystroke URLs spam both history and the API; a submit button contradicts the FAQ's live-search examples. The page reset is not optional: a new filter is a new list — continuing from the old page would skip results or land past the end. State adjusted during render (the React-endorsed pattern) replaces what would otherwise be a syncing effect with its extra render pass.
+- **Concepts explained:** why "adjust state during render" is safe (React re-renders immediately without committing the stale pass) while setState-in-effect is a cascading-render bug farm.
+- **TODO:** none.
+
+## 2026-12-18 — Fetch state: keyed results instead of effect loading flags
+
+- **Did:** Data fetching in both panels stores results keyed by the params that produced them (`{ key, data?, error? }`). `loading` is derived — the stored key hasn't caught up with the URL yet — so effects only write asynchronously when responses arrive. Superseded requests are aborted; an abort is not an error.
+- **Options considered:** (1) `setLoading(true)` synchronously at the top of the effect. (2) Keyed results with derived loading. Criteria: the starter lints `react/set-state-in-effect` as an error — suppress it or restructure; race safety when params change mid-flight. Reading: React docs — "You Might Not Need an Effect".
+- **Decision & justification:** Chose (2). The synchronous setState version is exactly what the lint rule exists to prevent — a cascading render on every param change. The keyed version is smaller, lint-clean, and removes a whole class of stale-state bugs: a late response from a superseded request simply doesn't match the current key.
+- **Concepts explained:** derivation over synchronization — if a value can be computed from what you already know during render, storing it in state is a bug waiting to desynchronize.
+- **TODO:** none.
