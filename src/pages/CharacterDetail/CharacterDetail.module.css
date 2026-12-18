@@ -1,0 +1,82 @@
+.panel {
+  border: 1px solid #232c42;
+  border-radius: 12px;
+  background: #161d2e;
+  padding: 16px;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.heading {
+  margin: 0;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9aa7c2;
+}
+
+.closeButton {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #232c42;
+  border-radius: 8px;
+  background: transparent;
+  color: #e8ecf4;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  border-color: #f0a3a3;
+  color: #f0a3a3;
+}
+
+.status {
+  color: #9aa7c2;
+}
+
+.error {
+  color: #f0a3a3;
+}
+
+.image {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.name {
+  margin: 12px 0;
+  font-size: 20px;
+}
+
+.facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #232c42;
+  padding-bottom: 6px;
+}
+
+.fact dt {
+  color: #9aa7c2;
+  font-size: 14px;
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 14px;
+  text-align: right;
+}

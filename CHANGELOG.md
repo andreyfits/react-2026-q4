@@ -63,3 +63,11 @@
 - **Decision & justification:** Chose (2). The synchronous setState version is exactly what the lint rule exists to prevent — a cascading render on every param change. The keyed version is smaller, lint-clean, and removes a whole class of stale-state bugs: a late response from a superseded request simply doesn't match the current key.
 - **Concepts explained:** derivation over synchronization — if a value can be computed from what you already know during render, storing it in state is a bug waiting to desynchronize.
 - **TODO:** none.
+
+## 2026-12-18 — Close interactions: button and Escape, no backdrop click
+
+- **Did:** The detail panel closes via an explicit close button or the Escape key; either way the navigation returns to `/` with the query string intact, so page and search survive.
+- **Options considered:** (1) Close button only. (2) Button + click-on-empty-list-space. (3) Button + Escape. Criteria: what the spec requires ("a close control"); accessibility — a click target on a static element is a pointer-only path keyboard users can't reach (`jsx-a11y` errors confirmed it); E2E determinism. Reading: jsx-a11y rules `click-events-have-key-events` / `no-static-element-interactions`.
+- **Decision & justification:** Chose (3). The backdrop click was implemented first and then deliberately removed: it satisfied nothing in the spec, failed the a11y lint for a real reason (keyboard users), and positional clicking was already flaky in E2E. Escape is globally additive — it conflicts with nothing and matches how dialogs close platform-wide.
+- **Concepts explained:** additive keyboard support vs. the a11y violation pattern — a mouse-only gesture is fine as a shortcut only when the same action has a proper interactive control, which the close button already is.
+- **TODO:** none.
