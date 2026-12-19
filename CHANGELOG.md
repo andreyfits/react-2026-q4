@@ -71,3 +71,11 @@
 - **Decision & justification:** Chose (3). The backdrop click was implemented first and then deliberately removed: it satisfied nothing in the spec, failed the a11y lint for a real reason (keyboard users), and positional clicking was already flaky in E2E. Escape is globally additive — it conflicts with nothing and matches how dialogs close platform-wide.
 - **Concepts explained:** additive keyboard support vs. the a11y violation pattern — a mouse-only gesture is fine as a shortcut only when the same action has a proper interactive control, which the close button already is.
 - **TODO:** none.
+
+## 2026-12-19 — Testing strategy: behavior over implementation
+
+- **Did:** Unit tests run through Vitest + React Testing Library with the network fully mocked: a shared harness (`testing/test-utils.ts`) routes URLs to fixture payloads — list vs detail discrimination included — so no test ever touches the real API. Assertions target user-visible behavior (text, roles, enabled/disabled states, the URL), not internals.
+- **Options considered:** (1) Test implementation details (state values, effect counts). (2) Test user-visible behavior. Criteria: which tests survive refactors — the keyed-results restructure already proved the point by not breaking a single test. Reading: `docs/README.md` → Vitest / RTL links.
+- **Decision & justification:** Chose (2). The components were refactored mid-task (fetch state model, close interactions) and the tests only changed where user-visible behavior actually changed — that is the payoff. One deliberate harness decision: the mock discriminates Errors structurally rather than by `instanceof`, because jsdom realms make `instanceof` unreliable for `DOMException`.
+- **Concepts explained:** why deferred promises are needed to observe loading states at all — a mock that resolves instantly renders the loading state for zero measurable time.
+- **TODO:** none.
