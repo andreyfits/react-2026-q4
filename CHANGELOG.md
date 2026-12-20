@@ -79,3 +79,11 @@
 - **Decision & justification:** Chose (2). The components were refactored mid-task (fetch state model, close interactions) and the tests only changed where user-visible behavior actually changed — that is the payoff. One deliberate harness decision: the mock discriminates Errors structurally rather than by `instanceof`, because jsdom realms make `instanceof` unreliable for `DOMException`.
 - **Concepts explained:** why deferred promises are needed to observe loading states at all — a mock that resolves instantly renders the loading state for zero measurable time.
 - **TODO:** none.
+
+## 2026-12-20 — E2E scope: the acceptance journeys, network intercepted
+
+- **Did:** Four Playwright journeys mirroring the acceptance criteria: paginating (URL and content in sync), master-detail open/close (button and Escape), searching (filter, URL reflection, page reset, empty state), unknown route → 404 → back into the app. The API is intercepted and answered with fixed fixtures; tests run headless against `pnpm build && pnpm preview`.
+- **Options considered:** (1) E2E against the real API. (2) Intercepted fixtures. (3) Page objects vs inline selectors. Criteria: determinism and speed vs realism; what these tests grade — user-visible behavior, not the network boundary. Reading: `docs/README.md` → Playwright link.
+- **Decision & justification:** Fixtures (2) — a flaky external dependency in CI-grade tests is a false-negative factory; the network boundary is the unit tests' job. Inline role-based selectors (3): four specs stay readable end-to-end, and an abstraction layer would cost more than it saves at this scale.
+- **Concepts explained:** the testing trophy applied — static types and unit tests carry the logic, a small number of E2E journeys carry the confidence that the assembled app actually works in a browser.
+- **TODO:** none.
