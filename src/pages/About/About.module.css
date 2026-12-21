@@ -1,0 +1,12 @@
+.page {
+  max-width: 640px;
+  line-height: 1.6;
+}
+
+.heading {
+  margin-top: 0;
+}
+
+.link {
+  color: #7dd3a8;
+}

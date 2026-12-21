@@ -1,0 +1,60 @@
+.singleLayout {
+  display: block;
+  max-width: 640px;
+}
+
+.splitLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .splitLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.listPane {
+  min-width: 0;
+}
+
+.detailPane {
+  position: sticky;
+  top: 20px;
+}
+
+.searchInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid #232c42;
+  border-radius: 10px;
+  background: #161d2e;
+  color: #e8ecf4;
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+
+.searchInput:focus {
+  outline: 2px solid #7dd3a8;
+  outline-offset: -1px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status {
+  color: #9aa7c2;
+}
+
+.error {
+  color: #f0a3a3;
+}

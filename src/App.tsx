@@ -1,20 +1,25 @@
+import { Route, Routes } from 'react-router';
+import { Layout } from './components/Layout/Layout.tsx';
+import { CatalogPage } from './pages/CatalogPage/CatalogPage.tsx';
+import { CharacterDetail } from './pages/CharacterDetail/CharacterDetail.tsx';
+import { About } from './pages/About/About.tsx';
+import { NotFound } from './pages/NotFound/NotFound.tsx';
+
 /**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Character Catalog here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
+ * Route tree. The catalog owns the detail route as a child — the detail renders
+ * through the catalog's Outlet beside the list, which is what makes the pair
+ * master-detail rather than two separate pages.
  */
 export function App() {
   return (
-    <main>
-      <h1>Character Catalog — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<CatalogPage />}>
+          <Route path="character/:id" element={<CharacterDetail />} />
+        </Route>
+        <Route path="/about" element={<About />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   );
 }
