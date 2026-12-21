@@ -37,7 +37,16 @@ export default defineConfig({
         functions: 50,
         lines: 80,
       },
-      exclude: ['src/main.tsx', 'src/vite-env.d.ts', '**/*.config.*', '**/*.test.{ts,tsx}'],
+      exclude: [
+        'src/main.tsx',
+        'src/vite-env.d.ts',
+        '**/*.config.*',
+        '**/*.test.{ts,tsx}',
+        // Type-only modules compile to empty files — there is no runtime code in them
+        // that a test could execute, so counting them would make 100% unreachable.
+        'src/core/types.ts',
+        'src/core/api/rickAndMorty.dto.ts',
+      ],
     },
   },
 });

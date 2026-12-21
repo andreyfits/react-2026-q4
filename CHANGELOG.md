@@ -87,3 +87,11 @@
 - **Decision & justification:** Fixtures (2) — a flaky external dependency in CI-grade tests is a false-negative factory; the network boundary is the unit tests' job. Inline role-based selectors (3): four specs stay readable end-to-end, and an abstraction layer would cost more than it saves at this scale.
 - **Concepts explained:** the testing trophy applied — static types and unit tests carry the logic, a small number of E2E journeys carry the confidence that the assembled app actually works in a browser.
 - **TODO:** none.
+
+## 2026-12-21 — Full coverage: the last gaps were three different kinds of problem
+
+- **Did:** Raised coverage to 100% on all four metrics. The remaining gaps turned out to be: (a) defensive branches for impossible-in-context inputs — removed instead of tested (`params.id ?? ''` in a route where the param is guaranteed); (b) genuinely untested races — requests superseded mid-flight, now covered with abort-aware deferred mocks for both panels; (c) type-only files (`core/types.ts`, `core/api/rickAndMorty.dto.ts`) showing 0% — they compile to empty modules, so there is literally no runtime code to execute; excluded from coverage accounting with a comment saying exactly that.
+- **Options considered:** For (c): (1) leave the 0% rows and explain; (2) exclude with justification; (3) contrive runtime content into type files. Criteria: honesty of the metric — coverage measures what tests execute, and nothing in those files is executable. Reading: vitest coverage docs — exclude semantics.
+- **Decision & justification:** (2) — an exclusion that documents itself is honest measurement, not gaming: the alternative would be testing that an interface exists, which means nothing. For (a): a branch defending against a state the type system plus the route already make impossible is not robustness, it's noise — deleting it is the fix. For (b): the abort races were the only real behavioral gaps, and testing them required the harness to model what a browser actually does — reject the promise when the signal fires.
+- **Concepts explained:** why 100% coverage is a floor for scrutiny rather than a finish line — the valuable part of this exercise was classifying the gaps, not the number.
+- **TODO:** none.
