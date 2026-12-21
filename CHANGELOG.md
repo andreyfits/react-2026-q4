@@ -95,3 +95,20 @@
 - **Decision & justification:** (2) — an exclusion that documents itself is honest measurement, not gaming: the alternative would be testing that an interface exists, which means nothing. For (a): a branch defending against a state the type system plus the route already make impossible is not robustness, it's noise — deleting it is the fix. For (b): the abort races were the only real behavioral gaps, and testing them required the harness to model what a browser actually does — reject the promise when the signal fires.
 - **Concepts explained:** why 100% coverage is a floor for scrutiny rather than a finish line — the valuable part of this exercise was classifying the gaps, not the number.
 - **TODO:** none.
+
+## 2026-12-21 — Verification results
+
+- `pnpm test` — 40/40 green across 4 files (behavior-focused, no real network).
+- `pnpm coverage` — 100% statements / branches / functions / lines (thresholds in the starter: 80/50).
+- `pnpm lint` — zero errors. `pnpm format` — clean. `tsc --noEmit` — clean.
+- `pnpm e2e` — 4/4 Playwright journeys green headless against the production build.
+- `pnpm verify:harness` — intact; husky hooks are the template's originals.
+- Live URL: https://andreyfits.github.io/react-2026-q4/routing/
+
+## 2026-12-21 — Deployment layout: subfolder build, root-level SPA fallback
+
+- **Did:** Deployed into `routing/` on the `gh-pages` branch — the repo hosts one Pages site for all course tasks, each in a subfolder — built with `--base=/react-2026-q4/routing/` so asset URLs are absolute and correct at that subpath. SPA fallback: the site root's `404.html` is a copy of the routing app's built `index.html`.
+- **Options considered:** (1) Relative base (`./`) like the previous task. (2) Absolute base + root 404.html. (3) HashRouter to avoid server config entirely. Criteria: the spec requires the index.html fallback so direct visits to nested URLs work; coexistence with the other tasks' subfolders. Reading: Vite `base` docs; GitHub Pages custom-404 docs.
+- **Decision & justification:** Chose (2) after discovering why the naive version fails: GitHub Pages only honors a `404.html` at the site root — one inside `routing/` is never consulted. The absolute base is what makes the root-level copy work from any unmatched path: assets resolve to `/react-2026-q4/routing/assets/…` regardless of the URL depth, so the app boots and the router renders the route the user actually asked for. HashRouter (3) dodges the server question but leaves hash in every URL and doesn't satisfy the fallback requirement in spirit. GitHub Pages still answers with a 404 status — unavoidable on a static host and harmless: the browser renders the app's HTML either way.
+- **Concepts explained:** why absolute asset paths are required for fallback-booted SPAs (a relative `assets/…` resolves against the unmatched URL's depth and breaks); the tradeoff accepted — a bogus URL outside the routing subfolder also boots this app, which is the right failure mode for a single-project Pages site.
+- **TODO:** none.
