@@ -15,3 +15,11 @@
 - **Decision & justification:** Chose the snapshot `Record` shape. The normalized alternative (`id → qty` + a join selector over `products`) is the textbook answer but adds a whole class of "cart item without product" edge cases for zero benefit in a mini-shop. Manual persistence is ~15 lines versus a dependency whose value appears at multi-slice/multi-key scale.
 - **Concepts explained:** normalized vs embedded state; derived selectors (`selectCartCount`, `selectCartTotal`) as the mechanism behind "partial updates don't re-render unrelated UI"; why snapshot semantics differ from live references.
 - **TODO:** none.
+
+## 2026-12-25 — Context vs store: theme in Context, cart in Redux
+
+- **Did:** Placed the theme in React Context (`ThemeProvider` + `useTheme` hook, `data-theme` attribute toggled on `<html>` in a `useEffect`) and kept cart/products in the Redux store. This doubles as the written rationale required by Feature 6.
+- **Options considered:** (a) Theme in the store too — uniform, but pays selector ceremony for a value that changes on a user toggle only. (b) Cart in Context — rejected: Context has **no selective subscription**, every consumer re-renders on any value change, and the cart changes on every add/quantity click while needing fine-grained selectors so unrelated UI stays still.
+- **Decision & justification:** Chose the split the task intends, with the honest reasoning: theme is a **cross-cutting, rarely-changing** concern — a stable `'light' | 'dark'` enum consumed by a toggle and the root attribute; Context's "all consumers re-render" cost is irrelevant at that frequency. The cart is **frequently-changing app state** that must support partial updates and selective re-rendering — exactly what a store with selectors is for. The theme's DOM side-effect (`document.documentElement.dataset.theme`) is orthogonal to where the state lives and belongs in an effect either way.
+- **Concepts explained:** Context as dependency injection for rare-changing values vs a store for frequent state with subscription granularity; why "no selective subscription" is the load-bearing difference, not the API ergonomics.
+- **TODO:** none.
