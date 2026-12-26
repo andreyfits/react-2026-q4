@@ -23,3 +23,11 @@
 - **Decision & justification:** Chose the split the task intends, with the honest reasoning: theme is a **cross-cutting, rarely-changing** concern — a stable `'light' | 'dark'` enum consumed by a toggle and the root attribute; Context's "all consumers re-render" cost is irrelevant at that frequency. The cart is **frequently-changing app state** that must support partial updates and selective re-rendering — exactly what a store with selectors is for. The theme's DOM side-effect (`document.documentElement.dataset.theme`) is orthogonal to where the state lives and belongs in an effect either way.
 - **Concepts explained:** Context as dependency injection for rare-changing values vs a store for frequent state with subscription granularity; why "no selective subscription" is the load-bearing difference, not the API ergonomics.
 - **TODO:** none.
+
+## 2026-12-26 — E2E scope & structure: two domain specs, intercepted API
+
+- **Did:** Planned the Playwright coverage as two spec files by domain — `e2e/cart.spec.ts` (add to cart, change quantity, remove, flyout totals, persistence across navigation and reload) and `e2e/theme.spec.ts` (theme toggle affects the whole app) — with the FakeStore API intercepted and answered by fixed fixtures.
+- **Options considered:** (a) One `shop.spec.ts` vs two domain files — two files mirror the feature boundaries and stay readable as journeys grow. (b) Real API vs interception — interception, same reasoning as Task 2: E2E must be deterministic; the network boundary is the unit tests' job. (c) Page objects vs inline role-based selectors — inline, the app is small and an abstraction layer would cost more than it saves.
+- **Decision & justification:** Chose two domain specs + interception + inline selectors. Note the structural consequence surfaced while planning: "cart persists across navigation" (Feature 4) implies the app needs at least two routes — `react-router` is required even though the task never names it; the flyout must stay mounted across route changes, which the shared-layout `<Outlet>` pattern from Task 2 provides.
+- **Concepts explained:** the testing trophy applied to state-heavy UI — unit tests carry slice/selector logic, a few E2E journeys carry the assembled-app confidence.
+- **TODO:** none.
