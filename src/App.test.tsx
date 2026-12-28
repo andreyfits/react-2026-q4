@@ -23,11 +23,16 @@ describe('App', () => {
     localStorage.clear();
   });
 
-  it('renders the shop with products and the cart flyout', async () => {
+  it('renders the shop with products and the cart summary', async () => {
     stubProductsApi();
     renderWithProviders(<App />);
 
     expect(await screen.findByText('Alpha Lamp')).toBeInTheDocument();
+    // The drawer is closed by default; the summary button shows count and total.
+    expect(screen.queryByRole('complementary', { name: 'Cart' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('cart-toggle-count')).toHaveTextContent('0');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open cart' }));
     expect(screen.getByRole('complementary', { name: 'Cart' })).toBeInTheDocument();
     expect(screen.getByTestId('cart-count')).toHaveTextContent('0');
   });
@@ -40,6 +45,8 @@ describe('App', () => {
     await screen.findByText('Alpha Lamp');
     await user.click(screen.getAllByRole('button', { name: 'Add to cart' })[0]!);
 
+    expect(screen.getByTestId('cart-toggle-count')).toHaveTextContent('1');
+    await user.click(screen.getByRole('button', { name: 'Open cart' }));
     expect(screen.getByTestId('cart-count')).toHaveTextContent('1');
     expect(screen.getByTestId('cart-total')).toHaveTextContent('$10.00');
   });
@@ -51,13 +58,16 @@ describe('App', () => {
 
     await screen.findByText('Alpha Lamp');
     await user.click(screen.getAllByRole('button', { name: 'Add to cart' })[0]!);
-    expect(screen.getByTestId('cart-count')).toHaveTextContent('1');
+    expect(screen.getByTestId('cart-toggle-count')).toHaveTextContent('1');
 
     await user.click(screen.getByRole('link', { name: 'About' }));
     expect(await screen.findByRole('heading', { name: 'About' })).toBeInTheDocument();
-    // The flyout is mounted in the layout — outside the routed outlet — so it survives.
-    expect(screen.getByTestId('cart-count')).toHaveTextContent('1');
+    // The summary lives in the layout — outside the routed outlet — so it survives.
+    expect(screen.getByTestId('cart-toggle-count')).toHaveTextContent('1');
     expect(selectCartCount(store.getState() as RootState)).toBe(1);
+
+    await user.click(screen.getByRole('button', { name: 'Open cart' }));
+    expect(screen.getByTestId('cart-count')).toHaveTextContent('1');
   });
 
   it('toggles the theme from the header', async () => {
