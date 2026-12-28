@@ -31,3 +31,13 @@
 - **Decision & justification:** Chose two domain specs + interception + inline selectors. Note the structural consequence surfaced while planning: "cart persists across navigation" (Feature 4) implies the app needs at least two routes — `react-router` is required even though the task never names it; the flyout must stay mounted across route changes, which the shared-layout `<Outlet>` pattern from Task 2 provides.
 - **Concepts explained:** the testing trophy applied to state-heavy UI — unit tests carry slice/selector logic, a few E2E journeys carry the assembled-app confidence.
 - **TODO:** none.
+
+## 2026-12-29 — Verification results
+
+- `pnpm test` — 41/41 green across 9 files (slices, thunk, selectors, storage, theme context, components, app journeys).
+- `pnpm coverage` — 100% statements / branches / functions / lines (thresholds in the starter: 80/50).
+- `pnpm lint` — zero errors. `pnpm format` — clean. `tsc --noEmit` — clean.
+- `pnpm e2e` — 3/3 Playwright journeys green headless against the production build.
+- `pnpm verify:harness` — intact; husky hooks are the template's originals.
+- One real bug found by E2E, not by unit tests: the fixed cart flyout overlapped the header and made the theme toggle unclickable — fixed with header z-index above the flyout. Exactly the class of issue the testing trophy exists for.
+- Live URL: https://andreyfits.github.io/react-2026-q4/state-management/
