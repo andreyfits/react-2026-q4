@@ -35,6 +35,16 @@ describe('CartFlyout', () => {
     expect(screen.queryByRole('complementary', { name: 'Cart' })).not.toBeInTheDocument();
   });
 
+  it('closes via the backdrop', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<CartFlyout />);
+    await openCart();
+
+    await user.click(screen.getByRole('button', { name: 'Close cart' }));
+    expect(screen.queryByRole('complementary', { name: 'Cart' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open cart' })).toBeInTheDocument();
+  });
+
   it('shows the empty state when the cart has no items', async () => {
     renderWithProviders(<CartFlyout />);
     await openCart();

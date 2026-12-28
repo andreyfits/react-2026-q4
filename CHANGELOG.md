@@ -48,5 +48,5 @@
 - **Options considered:** (a) Cart: keep the desktop sidebar vs a universal drawer — the review required the panel to be removable; the drawer keeps count/total visible without covering products. (b) Theme: persist inside Context vs move theme to the store — persistence is a storage concern orthogonal to state location; a lazy `useState` initializer plus the existing effect keep it in Context.
 - **Decision & justification:** Chose the universal drawer and localStorage-backed Context. Tests updated accordingly: unit specs open the drawer before asserting its content; E2E covers open/close, reload persistence for both cart and theme.
 - **Concepts explained:** conditional rendering vs CSS hiding for overlays (a closed drawer leaves no focusable content in the DOM); lazy state initialization for reading external storage exactly once.
-- **Verification after fixes:** `pnpm test` — 44/44 green across 9 files; `pnpm e2e` — 4/4 Playwright journeys green; lint/format/tsc clean.
+- **Verification after fixes:** `pnpm test` — 45/45 green across 9 files; `pnpm e2e` — 4/4 Playwright journeys green; lint/format/tsc clean; coverage back to 100% on all metrics.
 - **TODO:** none.
