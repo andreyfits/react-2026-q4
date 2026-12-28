@@ -35,6 +35,11 @@ test('theme toggle switches the whole app between light and dark', async ({ page
   // The toggle label flips to offer the way back.
   await expect(page.getByRole('button', { name: /light theme/iu })).toBeVisible();
 
+  // The choice is persisted — it survives a reload.
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('button', { name: /light theme/iu })).toBeVisible();
+
   await page.getByRole('button', { name: /light theme/iu }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });

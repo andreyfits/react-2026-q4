@@ -11,6 +11,7 @@ function ThemeProbe() {
 describe('ThemeContext', () => {
   afterEach(() => {
     delete document.documentElement.dataset.theme;
+    localStorage.clear();
   });
 
   it('defaults to light and exposes the theme to consumers', () => {
@@ -38,6 +39,32 @@ describe('ThemeContext', () => {
     await user.click(screen.getByRole('button', { name: /light theme/iu }));
     expect(screen.getByTestId('theme-value')).toHaveTextContent('light');
     expect(document.documentElement.dataset.theme).toBe('light');
+  });
+
+  it('restores the theme from localStorage on mount', () => {
+    localStorage.setItem('theme', 'dark');
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId('theme-value')).toHaveTextContent('dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  it('persists the theme to localStorage on toggle', async () => {
+    const user = userEvent.setup();
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /dark theme/iu }));
+    expect(localStorage.getItem('theme')).toBe('dark');
+
+    await user.click(screen.getByRole('button', { name: /light theme/iu }));
+    expect(localStorage.getItem('theme')).toBe('light');
   });
 
   it('throws when useTheme is used outside a provider', () => {
