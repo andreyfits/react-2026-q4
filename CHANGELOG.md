@@ -41,3 +41,12 @@
 - `pnpm verify:harness` — intact; husky hooks are the template's originals.
 - One real bug found by E2E, not by unit tests: the fixed cart flyout overlapped the header and made the theme toggle unclickable — fixed with header z-index above the flyout. Exactly the class of issue the testing trophy exists for.
 - Live URL: https://andreyfits.github.io/react-2026-q4/state-management/
+
+## 2026-12-29 — Review fixes: closable cart drawer, persistent theme
+
+- **Did:** Addressed two review findings. (1) The cart flyout was an always-visible sidebar on desktop that could not be dismissed and partially covered product cards — reworked into a closable drawer on all viewports: a floating summary button (count + total) opens it, backdrop/× closes it, and the panel unmounts when closed. (2) The theme choice did not survive reload — `ThemeProvider` now restores from and writes to `localStorage` (`theme` key).
+- **Options considered:** (a) Cart: keep the desktop sidebar vs a universal drawer — the review required the panel to be removable; the drawer keeps count/total visible without covering products. (b) Theme: persist inside Context vs move theme to the store — persistence is a storage concern orthogonal to state location; a lazy `useState` initializer plus the existing effect keep it in Context.
+- **Decision & justification:** Chose the universal drawer and localStorage-backed Context. Tests updated accordingly: unit specs open the drawer before asserting its content; E2E covers open/close, reload persistence for both cart and theme.
+- **Concepts explained:** conditional rendering vs CSS hiding for overlays (a closed drawer leaves no focusable content in the DOM); lazy state initialization for reading external storage exactly once.
+- **Verification after fixes:** `pnpm test` — 44/44 green across 9 files; `pnpm e2e` — 4/4 Playwright journeys green; lint/format/tsc clean.
+- **TODO:** none.
