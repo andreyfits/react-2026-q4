@@ -80,3 +80,32 @@ test('cart persists across navigation and page reload', async ({ page }) => {
   await expect(cart.getByTestId('cart-count')).toHaveText('1');
   await expect(cart.getByTestId('cart-total')).toHaveText('$10.00');
 });
+
+test('on mobile the cart is a drawer that does not cover the products', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const cart = page.getByRole('complementary', { name: 'Cart' });
+
+  // Products stay visible — the flyout is parked off-screen until toggled.
+  // The drawer animates with a 200ms transition, so wait for it to settle
+  // before measuring positions (CI timing differs from local).
+  await expect(page.getByText('Alpha Lamp')).toBeVisible();
+  await page.waitForTimeout(300);
+  const parked = await cart.boundingBox();
+  expect(parked?.x).toBeGreaterThanOrEqual(390);
+
+  // Open the drawer via the floating toggle.
+  await page.getByRole('button', { name: 'Open cart' }).click();
+  await page.waitForTimeout(300);
+  const opened = await cart.boundingBox();
+  expect(opened?.x).toBeLessThan(390);
+  await expect(cart.getByTestId('cart-count')).toHaveText('0');
+
+  // Close via the backdrop (click left of the drawer), add to cart, reopen.
+  await page
+    .getByRole('button', { name: 'Close cart', exact: true })
+    .click({ position: { x: 10, y: 400 } });
+  await page.getByRole('button', { name: 'Add to cart' }).first().click();
+  await page.getByRole('button', { name: 'Open cart' }).click();
+  await expect(cart.getByTestId('cart-count')).toHaveText('1');
+  await expect(cart.getByTestId('cart-total')).toHaveText('$10.00');
+});
